@@ -479,13 +479,14 @@ var EstatisticasView = (function () {
     var min = 0, max = 10;
     var g = [];
 
+
     g.push('<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + Ui.escaparHtml(opcoes.aria || 'Gráfico de linha') + '">');
 
     for (var i = 0; i <= 5; i++) {
       var valorEixo = i * 2;
       var y = m.t + h - (i / 5) * h;
-      g.push('<line x1="' + m.l + '" y1="' + y + '" x2="' + (W - m.r) + '" y2="' + y + '" stroke="' + COR.grid + '" stroke-width="1"/>');
-      g.push('<text x="' + (m.l - 7) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10" fill="' + COR.texto + '">' + valorEixo + '</text>');
+      g.push('<line x1="' + m.l + '" y1="' + y + '" x2="' + (W - m.r) + '" y2="' + y + '" stroke="var(--chart-grid)" stroke-width="1"/>');
+      g.push('<text x="' + (m.l - 7) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10" fill="var(--chart-text)">' + valorEixo + '</text>');
     }
 
     if (opcoes.corte !== undefined && opcoes.corte !== null) {
@@ -517,7 +518,7 @@ var EstatisticasView = (function () {
 
     labels.forEach(function (l, i) {
       var x = labels.length === 1 ? m.l + w / 2 : m.l + (i / (labels.length - 1)) * w;
-      g.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="' + COR.texto + '">' + Ui.escaparHtml(l) + '</text>');
+      g.push('<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="var(--chart-text)">' + Ui.escaparHtml(l) + '</text>');
     });
 
     g.push('</svg>');
@@ -535,12 +536,13 @@ var EstatisticasView = (function () {
     var max = 10;
     var g = [];
 
+
     g.push('<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + Ui.escaparHtml(opcoes.aria || 'Gráfico de barras') + '">');
 
     for (var i = 0; i <= 5; i++) {
       var x = m.l + (i / 5) * w;
-      g.push('<line x1="' + x.toFixed(1) + '" y1="' + m.t + '" x2="' + x.toFixed(1) + '" y2="' + (H - m.b) + '" stroke="' + COR.grid + '" stroke-width="0.8"/>');
-      g.push('<text x="' + x.toFixed(1) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="9" fill="' + COR.texto + '">' + i * 2 + '</text>');
+      g.push('<line x1="' + x.toFixed(1) + '" y1="' + m.t + '" x2="' + x.toFixed(1) + '" y2="' + (H - m.b) + '" stroke="var(--chart-grid)" stroke-width="0.8"/>');
+      g.push('<text x="' + x.toFixed(1) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="9" fill="var(--chart-text)">' + i * 2 + '</text>');
     }
 
     if (opcoes.corte !== undefined && opcoes.corte !== null) {
@@ -555,12 +557,12 @@ var EstatisticasView = (function () {
       var nome = String(item.nome || '');
       var curto = nome.length > 17 ? nome.slice(0, 16) + '…' : nome;
 
-      g.push('<text x="' + (m.l - 8) + '" y="' + (y + 17) + '" text-anchor="end" font-size="10.5" fill="' + COR.texto + '">' + Ui.escaparHtml(curto) + '<title>' + Ui.escaparHtml(nome) + '</title></text>');
-      g.push('<rect x="' + m.l + '" y="' + (y + 5) + '" width="' + w.toFixed(1) + '" height="15" rx="7.5" fill="#f1f5f9"/>');
+      g.push('<text x="' + (m.l - 8) + '" y="' + (y + 17) + '" text-anchor="end" font-size="10.5" fill="var(--chart-text)">' + Ui.escaparHtml(curto) + '<title>' + Ui.escaparHtml(nome) + '</title></text>');
+      g.push('<rect x="' + m.l + '" y="' + (y + 5) + '" width="' + w.toFixed(1) + '" height="15" rx="7.5" fill="var(--surface-2)" opacity="0.7"/>');
       if (bw > 0) {
         g.push('<rect x="' + m.l + '" y="' + (y + 5) + '" width="' + bw.toFixed(1) + '" height="15" rx="7.5" fill="' + (item.cor || COR.prim) + '"/>');
       }
-      g.push('<text x="' + (m.l + w + 7) + '" y="' + (y + 17) + '" font-size="10.5" font-weight="700" fill="#334155">' + (v === null ? '—' : Ui.formatarNota(v)) + '</text>');
+      g.push('<text x="' + (m.l + w + 7) + '" y="' + (y + 17) + '" font-size="10.5" font-weight="700" fill="var(--chart-value)">' + (v === null ? '—' : Ui.formatarNota(v)) + '</text>');
     });
 
     g.push('</svg>');
@@ -589,11 +591,13 @@ var EstatisticasView = (function () {
       });
     }
 
-    g.push('<text x="' + cx + '" y="' + (cy + 1) + '" text-anchor="middle" font-size="25" font-weight="800" fill="#0f172a">' + total + '</text>');
-    g.push('<text x="' + cx + '" y="' + (cy + 17) + '" text-anchor="middle" font-size="10" fill="' + COR.texto + '">' + Ui.escaparHtml(opcoes.centro || 'registros') + '</text>');
+    g.push('<text x="' + cx + '" y="' + (cy + 1) + '" text-anchor="middle" font-size="25" font-weight="800" fill="var(--chart-center)">' + total + '</text>');
+    g.push('<text x="' + cx + '" y="' + (cy + 17) + '" text-anchor="middle" font-size="10" fill="var(--chart-text)">' + Ui.escaparHtml(opcoes.centro || 'registros') + '</text>');
     g.push('</svg>');
     return g.join('');
   }
+
+  // Cores de texto de gráfico vêm de CSS vars (--chart-*) para reagir ao tema.
 
   function svgHistograma(dist, opcoes) {
     opcoes = opcoes || {};
@@ -606,12 +610,14 @@ var EstatisticasView = (function () {
     var larguraBarra = (w / chaves.length) * 0.68;
     var g = [];
 
+
+
     g.push('<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + Ui.escaparHtml(opcoes.aria || 'Distribuição das notas') + '">');
 
     for (var i = 0; i <= 4; i++) {
       var y = m.t + h - (i / 4) * h;
-      g.push('<line x1="' + m.l + '" y1="' + y + '" x2="' + (W - m.r) + '" y2="' + y + '" stroke="' + COR.grid + '" stroke-width="1"/>');
-      g.push('<text x="' + (m.l - 7) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10" fill="' + COR.texto + '">' + Math.round((i / 4) * max) + '</text>');
+      g.push('<line x1="' + m.l + '" y1="' + y + '" x2="' + (W - m.r) + '" y2="' + y + '" stroke="var(--chart-grid)" stroke-width="1"/>');
+      g.push('<text x="' + (m.l - 7) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10" fill="var(--chart-text)">' + Math.round((i / 4) * max) + '</text>');
     }
 
     chaves.forEach(function (chave, i) {
@@ -621,9 +627,9 @@ var EstatisticasView = (function () {
       var y = m.t + h - alturaBarra;
       g.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + larguraBarra.toFixed(1) + '" height="' + Math.max(alturaBarra, valor ? 2 : 0).toFixed(1) + '" rx="4" fill="' + (CORES_FAIXA[i] || COR.prim) + '"/>');
       if (valor) {
-        g.push('<text x="' + (x + larguraBarra / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">' + valor + '</text>');
+        g.push('<text x="' + (x + larguraBarra / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--chart-value)">' + valor + '</text>');
       }
-      g.push('<text x="' + (x + larguraBarra / 2).toFixed(1) + '" y="' + (H - 18) + '" text-anchor="middle" font-size="9.5" fill="' + COR.texto + '">' + Ui.escaparHtml(chave) + '</text>');
+      g.push('<text x="' + (x + larguraBarra / 2).toFixed(1) + '" y="' + (H - 18) + '" text-anchor="middle" font-size="9.5" fill="var(--chart-text)">' + Ui.escaparHtml(chave) + '</text>');
     });
 
     g.push('</svg>');

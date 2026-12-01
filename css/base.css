@@ -32,6 +32,10 @@
   --sidebar-soft: #1e293b;
   --sidebar-text: #cbd5e1;
   --font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --chart-text: #475569;
+  --chart-value: #334155;
+  --chart-center: #0f172a;
+  --chart-grid: #e2e8f0;
   color-scheme: light;
 }
 
@@ -62,6 +66,10 @@ html[data-tema="escuro"] {
   --sidebar: #0f172a;
   --sidebar-soft: #162033;
   --sidebar-text: #cbd5e1;
+  --chart-text: #cbd5e1;
+  --chart-value: #e2e8f0;
+  --chart-center: #f8fafc;
+  --chart-grid: #334155;
   color-scheme: dark;
 }
 

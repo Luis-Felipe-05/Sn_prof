@@ -320,24 +320,28 @@ var RelatorioView = (function () {
   }
 
   /* ---------- SVG charts (UI) ---------- */
+  function corTextoSvg() { return document.documentElement.getAttribute('data-tema') === 'escuro' ? '#e2e8f0' : COR.texto; }
+  function corValorSvg() { return document.documentElement.getAttribute('data-tema') === 'escuro' ? '#e2e8f0' : '#334155'; }
+  function corCentroSvg() { return document.documentElement.getAttribute('data-tema') === 'escuro' ? '#f8fafc' : '#0f172a'; }
   function ponto(v, min, max, top, h) { var n = (v===null||v===undefined||!isFinite(Number(v))) ? min : Math.min(Math.max(Number(v),min),max); return top + h - ((n-min)/(max-min))*h; }
   function svgLinha(labels, series, opcoes) {
     opcoes = opcoes || {}; var W=460,H=195,m={t:12,r:12,b:28,l:30},w=W-m.l-m.r,h=H-m.t-m.b,min=0,max=10,g=[];
     g.push('<svg viewBox=\"0 0 '+W+' '+H+'\" preserveAspectRatio=\"xMidYMid meet\">');
-    for (var i=0;i<=5;i++){ var y=m.t+h-(i/5)*h; g.push('<line x1=\"'+m.l+'\" y1=\"'+y+'\" x2=\"'+(W-m.r)+'\" y2=\"'+y+'\" stroke=\"'+COR.grid+'\"/>'); g.push('<text x=\"'+(m.l-7)+'\" y=\"'+(y+3.5)+'\" text-anchor=\"end\" font-size=\"10\" fill=\"'+COR.texto+'\">'+(i*2)+'</text>'); }
+    
+    for (var i=0;i<=5;i++){ var y=m.t+h-(i/5)*h; g.push('<line x1=\"'+m.l+'\" y1=\"'+y+'\" x2=\"'+(W-m.r)+'\" y2=\"'+y+'\" stroke="var(--chart-grid)"/>'); g.push('<text x=\"'+(m.l-7)+'\" y=\"'+(y+3.5)+'\" text-anchor=\"end\" font-size=\"10\" fill="var(--chart-text)">'+(i*2)+'</text>'); }
     if (opcoes.corte!=null){ var yc=ponto(opcoes.corte,min,max,m.t,h); g.push('<line x1=\"'+m.l+'\" y1=\"'+yc+'\" x2=\"'+(W-m.r)+'\" y2=\"'+yc+'\" stroke=\"'+COR.vermelho+'\" stroke-dasharray=\"5 4\" opacity=\"0.65\"/>'); }
     series.forEach(function(s){ var pts=(s.valores||[]).map(function(v,i){ var x=labels.length===1?m.l+w/2:m.l+(i/(labels.length-1))*w; return {x:x,y:(v===null||v===undefined||!isFinite(Number(v)))?null:ponto(v,min,max,m.t,h),v:v}; });
       var path=pts.filter(function(p){return p.y!==null;}).map(function(p,i){return (i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1);}).join(' ');
       if(path) g.push('<path d=\"'+path+'\" fill=\"none\" stroke=\"'+s.cor+'\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>');
       pts.forEach(function(p){ if(p.y!==null){ g.push('<circle cx=\"'+p.x.toFixed(1)+'\" cy=\"'+p.y.toFixed(1)+'\" r=\"3.5\" fill=\"#fff\" stroke=\"'+s.cor+'\" stroke-width=\"2\"/>'); g.push('<text x=\"'+p.x.toFixed(1)+'\" y=\"'+(p.y-8).toFixed(1)+'\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"'+s.cor+'\">'+Ui.formatarNota(p.v)+'</text>'); }});
     });
-    labels.forEach(function(l,i){ var x=labels.length===1?m.l+w/2:m.l+(i/(labels.length-1))*w; g.push('<text x=\"'+x.toFixed(1)+'\" y=\"'+(H-8)+'\" text-anchor=\"middle\" font-size=\"10\" fill=\"'+COR.texto+'\">'+Ui.escaparHtml(l)+'</text>'); });
+    labels.forEach(function(l,i){ var x=labels.length===1?m.l+w/2:m.l+(i/(labels.length-1))*w; g.push('<text x=\"'+x.toFixed(1)+'\" y=\"'+(H-8)+'\" text-anchor=\"middle\" font-size=\"10\" fill="var(--chart-text)">'+Ui.escaparHtml(l)+'</text>'); });
     g.push('</svg>'); return g.join('');
   }
   function svgBarras(itens) {
     var W=460, lh=31, H=Math.max(70,itens.length*lh+30), labelW=118, m={t:8,r:46,b:16,l:labelW}, w=W-m.l-m.r, max=10, g=[];
     g.push('<svg viewBox=\"0 0 '+W+' '+H+'\" preserveAspectRatio=\"xMidYMid meet\">');
-    for(var i=0;i<=5;i++){ var x=m.l+(i/5)*w; g.push('<line x1=\"'+x.toFixed(1)+'\" y1=\"'+m.t+'\" x2=\"'+x.toFixed(1)+'\" y2=\"'+(H-m.b)+'\" stroke=\"'+COR.grid+'\" stroke-width=\"0.8\"/>'); g.push('<text x=\"'+x.toFixed(1)+'\" y=\"'+(H-3)+'\" text-anchor=\"middle\" font-size=\"9\" fill=\"'+COR.texto+'\">'+(i*2)+'</text>'); }
+    for(var i=0;i<=5;i++){ var x=m.l+(i/5)*w; g.push('<line x1=\"'+x.toFixed(1)+'\" y1=\"'+m.t+'\" x2=\"'+x.toFixed(1)+'\" y2=\"'+(H-m.b)+'\" stroke="var(--chart-grid)" stroke-width=\"0.8\"/>'); g.push('<text x=\"'+x.toFixed(1)+'\" y=\"'+(H-3)+'\" text-anchor=\"middle\" font-size=\"9\" fill=\"'+COR.texto+'\">'+(i*2)+'</text>'); }
     var xc=m.l+(5/max)*w; g.push('<line x1=\"'+xc.toFixed(1)+'\" y1=\"'+m.t+'\" x2=\"'+xc.toFixed(1)+'\" y2=\"'+(H-m.b)+'\" stroke=\"'+COR.vermelho+'\" stroke-dasharray=\"5 4\" opacity=\"0.6\"/>');
     itens.forEach(function(item,i){ var y=m.t+i*lh, v=(item.valor===null||item.valor===undefined||!isFinite(Number(item.valor)))?null:Number(item.valor), bw=v===null?0:(Math.min(Math.max(v,0),max)/max)*w, nome=String(item.nome||''), curto=nome.length>17?nome.slice(0,16)+'…':nome;
       g.push('<text x=\"'+(m.l-8)+'\" y=\"'+(y+17)+'\" text-anchor=\"end\" font-size=\"10.5\" fill=\"'+COR.texto+'\">'+Ui.escaparHtml(curto)+'</text>');
@@ -350,8 +354,9 @@ var RelatorioView = (function () {
   function svgHistograma(dist) {
     var W=460,H=190,m={t:10,r:10,b:28,l:28},w=W-m.l-m.r,h=H-m.t-m.b,max=Math.max(1,Math.max.apply(null,FAIXAS.map(function(f){return dist[f]||0;}))),bw=w/FAIXAS.length-10,g=[];
     g.push('<svg viewBox=\"0 0 '+W+' '+H+'\" preserveAspectRatio=\"xMidYMid meet\">');
-    for(var i=0;i<=4;i++){ var y=m.t+h-(i/4)*h; g.push('<line x1=\"'+m.l+'\" y1=\"'+y+'\" x2=\"'+(W-m.r)+'\" y2=\"'+y+'\" stroke=\"'+COR.grid+'\"/>'); g.push('<text x=\"'+(m.l-6)+'\" y=\"'+(y+3)+'\" text-anchor=\"end\" font-size=\"9\" fill=\"'+COR.texto+'\">'+Math.round(max*i/4)+'</text>'); }
-    FAIXAS.forEach(function(f,i){ var v=dist[f]||0, bh=(v/max)*h, x=m.l+i*(w/FAIXAS.length)+5, y=m.t+h-bh; g.push('<rect x=\"'+x.toFixed(1)+'\" y=\"'+y.toFixed(1)+'\" width=\"'+bw.toFixed(1)+'\" height=\"'+Math.max(0,bh).toFixed(1)+'\" rx=\"4\" fill=\"'+CORES_FAIXA[i]+'\"/>'); if(v>0) g.push('<text x=\"'+(x+bw/2).toFixed(1)+'\" y=\"'+(y-5).toFixed(1)+'\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#334155\">'+v+'</text>'); g.push('<text x=\"'+(x+bw/2).toFixed(1)+'\" y=\"'+(H-8)+'\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"'+COR.texto+'\">'+f+'</text>'); });
+    
+    for(var i=0;i<=4;i++){ var y=m.t+h-(i/4)*h; g.push('<line x1=\"'+m.l+'\" y1=\"'+y+'\" x2=\"'+(W-m.r)+'\" y2=\"'+y+'\" stroke="var(--chart-grid)"/>'); g.push('<text x=\"'+(m.l-6)+'\" y=\"'+(y+3)+'\" text-anchor=\"end\" font-size=\"9\" fill="var(--chart-text)">'+Math.round(max*i/4)+'</text>'); }
+    FAIXAS.forEach(function(f,i){ var v=dist[f]||0, bh=(v/max)*h, x=m.l+i*(w/FAIXAS.length)+5, y=m.t+h-bh; g.push('<rect x=\"'+x.toFixed(1)+'\" y=\"'+y.toFixed(1)+'\" width=\"'+bw.toFixed(1)+'\" height=\"'+Math.max(0,bh).toFixed(1)+'\" rx=\"4\" fill=\"'+CORES_FAIXA[i]+'\"/>'); if(v>0) g.push('<text x=\"'+(x+bw/2).toFixed(1)+'\" y=\"'+(y-5).toFixed(1)+'\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill="var(--chart-value)">'+v+'</text>'); g.push('<text x=\"'+(x+bw/2).toFixed(1)+'\" y=\"'+(H-8)+'\" text-anchor=\"middle\" font-size=\"9.5\" fill="var(--chart-text)">'+f+'</text>'); });
     g.push('</svg>'); return g.join('');
   }
   function svgDonut(fatias, opcoes) {
@@ -359,8 +364,8 @@ var RelatorioView = (function () {
     g.push('<svg viewBox=\"0 0 '+W+' '+H+'\" preserveAspectRatio=\"xMidYMid meet\">');
     g.push('<circle cx=\"'+cx+'\" cy=\"'+cy+'\" r=\"'+r+'\" fill=\"none\" stroke=\"#f1f5f9\" stroke-width=\"'+sw+'\"/>');
     if(total>0){ var acc=0; fatias.forEach(function(f){ var v=Number(f.valor)||0; if(v<=0) return; var p=(v/total)*circ; g.push('<circle cx=\"'+cx+'\" cy=\"'+cy+'\" r=\"'+r+'\" fill=\"none\" stroke=\"'+f.cor+'\" stroke-width=\"'+sw+'\" stroke-dasharray=\"'+p.toFixed(2)+' '+(circ-p).toFixed(2)+'\" stroke-dashoffset=\"'+(-acc).toFixed(2)+'\" transform=\"rotate(-90 '+cx+' '+cy+')\"/>'); acc+=p; }); }
-    g.push('<text x=\"'+cx+'\" y=\"'+(cy+1)+'\" text-anchor=\"middle\" font-size=\"25\" font-weight=\"800\" fill=\"#0f172a\">'+total+'</text>');
-    g.push('<text x=\"'+cx+'\" y=\"'+(cy+17)+'\" text-anchor=\"middle\" font-size=\"10\" fill=\"'+COR.texto+'\">'+Ui.escaparHtml(opcoes.centro||'itens')+'</text>');
+    g.push('<text x=\"'+cx+'\" y=\"'+(cy+1)+'\" text-anchor=\"middle\" font-size=\"25\" font-weight=\"800\" fill="var(--chart-center)">'+total+'</text>');
+    g.push('<text x=\"'+cx+'\" y=\"'+(cy+17)+'\" text-anchor=\"middle\" font-size=\"10\" fill="var(--chart-text)">'+Ui.escaparHtml(opcoes.centro||'itens')+'</text>');
     g.push('</svg>'); return g.join('');
   }
 
