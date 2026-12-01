@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <base target="_top">
   <meta charset="utf-8">
@@ -11,7 +12,7 @@
       try {
         var tema = localStorage.getItem('sistemaNotas.tema');
         if (tema === 'escuro') document.documentElement.setAttribute('data-tema', 'escuro');
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
   <link rel="stylesheet" href="css/base.css">
@@ -20,9 +21,11 @@
   <link rel="stylesheet" href="css/views.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
+
 <body>
   <div class="modo-local" id="modo-local" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true">
       <path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
       <path d="M12 9v4"></path>
       <path d="M12 17h.01"></path>
@@ -38,7 +41,8 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             <path d="m9 9 2 2 4-4"></path>
@@ -53,7 +57,8 @@
       <nav class="nav" aria-label="Navegação principal">
         <span class="nav-label">Menu</span>
         <button type="button" class="nav-item ativo" data-nav="turmas">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
             <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
             <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
@@ -62,7 +67,8 @@
           <span class="nav-text">Turmas</span>
         </button>
         <button type="button" class="nav-item" data-nav="recuperacao">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <rect x="8" y="2" width="8" height="4" rx="1"></rect>
             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
             <path d="M9 12h6"></path>
@@ -71,14 +77,16 @@
           <span class="nav-text">Alunos de recuperação</span>
         </button>
         <button type="button" class="nav-item" data-nav="estatisticas">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <path d="M3 3v18h18"></path>
             <path d="m19 9-5 5-4-4-3 3"></path>
           </svg>
           <span class="nav-text">Estatísticas</span>
         </button>
         <button type="button" class="nav-item" data-nav="boletim-individual">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <path d="M14 2v6h6"></path>
             <path d="M16 13H8"></path>
@@ -88,7 +96,8 @@
           <span class="nav-text">Boletim individual</span>
         </button>
         <button type="button" class="nav-item" data-nav="avaliacoes-aluno">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <rect x="8" y="2" width="8" height="4" rx="1"></rect>
             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
             <path d="m9 14 2 2 4-4"></path>
@@ -96,7 +105,8 @@
           <span class="nav-text">Avaliações do aluno</span>
         </button>
         <button type="button" class="nav-item" data-nav="relatorio">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <path d="M14 2v6h6"></path>
             <path d="M9 15h6"></path>
@@ -104,8 +114,20 @@
           </svg>
           <span class="nav-text">Relatório</span>
         </button>
+        <button type="button" class="nav-item" data-nav="exportar-excel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M8 13h8"></path>
+            <path d="M8 17h8"></path>
+            <path d="M12 11v8"></path>
+          </svg>
+          <span class="nav-text">Exportar Excel</span>
+        </button>
         <button type="button" class="nav-item" data-nav="backup">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"></path>
             <path d="M12 13v8"></path>
             <path d="m8 17 4-4 4 4"></path>
@@ -130,7 +152,8 @@
         </button>
         <div class="sidebar-version" id="sidebar-versao">Sistema de Notas</div>
         <button type="button" class="sidebar-recolher" id="sidebar-recolher" aria-expanded="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6"></path>
           </svg>
           <span class="nav-text">Recolher menu</span>
@@ -154,6 +177,7 @@
   <script src="js/store.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/pdf.js"></script>
+  <script src="js/xlsx.js"></script>
   <script src="js/views/turmas.js"></script>
   <script src="js/views/turma.js"></script>
   <script src="js/views/alunos.js"></script>
@@ -165,7 +189,9 @@
   <script src="js/views/boletim-individual.js"></script>
   <script src="js/views/avaliacoes-aluno.js"></script>
   <script src="js/views/relatorio.js"></script>
+  <script src="js/views/exportar-excel.js"></script>
   <script src="js/views/backup.js"></script>
   <script src="js/app.js"></script>
 </body>
+
 </html>

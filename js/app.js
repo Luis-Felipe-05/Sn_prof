@@ -86,6 +86,8 @@ var App = (function () {
           navegarAvaliacoesAluno();
         } else if (destino === 'relatorio') {
           navegarRelatorio();
+        } else if (destino === 'exportar-excel') {
+          navegarExportarExcel();
         } else {
           navegarTurmas();
         }
@@ -305,6 +307,10 @@ var App = (function () {
       return { view: 'relatorio', turmaId: null, aba: 'relatorio' };
     }
 
+    if (partes[0] === 'exportar-excel') {
+      return { view: 'exportar-excel', turmaId: null, aba: 'exportar-excel' };
+    }
+
     return { view: 'turmas', turmaId: null, aba: 'alunos' };
   }
 
@@ -351,6 +357,8 @@ var App = (function () {
         AvaliacoesAlunoView.render(alvo);
       } else if (Estado.rota.view === 'relatorio') {
         RelatorioView.render(alvo);
+      } else if (Estado.rota.view === 'exportar-excel') {
+        ExportarExcelView.render(alvo);
       } else {
         TurmasView.render(alvo);
       }
@@ -373,7 +381,8 @@ var App = (function () {
         (destino === 'estatisticas' && Estado.rota.view === 'estatisticas') ||
         (destino === 'boletim-individual' && Estado.rota.view === 'boletim-individual') ||
         (destino === 'avaliacoes-aluno' && Estado.rota.view === 'avaliacoes-aluno') ||
-        (destino === 'relatorio' && Estado.rota.view === 'relatorio');
+        (destino === 'relatorio' && Estado.rota.view === 'relatorio') ||
+        (destino === 'exportar-excel' && Estado.rota.view === 'exportar-excel');
       botao.classList.toggle('ativo', ativo);
     });
   }
@@ -392,6 +401,8 @@ var App = (function () {
       titulo = 'Avaliações do aluno · ' + titulo;
     } else if (Estado.rota.view === 'relatorio') {
       titulo = 'Relatório · ' + titulo;
+    } else if (Estado.rota.view === 'exportar-excel') {
+      titulo = 'Exportar Excel · ' + titulo;
     } else if (Estado.rota.view === 'turma') {
       var turma = Estado.turmaPorId(Estado.rota.turmaId) || Estado.turma;
       if (turma) titulo = turma.nome + ' · ' + titulo;
@@ -439,6 +450,11 @@ var App = (function () {
   function navegarRelatorio() {
     if (location.hash === '#/relatorio') return;
     location.hash = '#/relatorio';
+  }
+
+  function navegarExportarExcel() {
+    if (location.hash === '#/exportar-excel') return;
+    location.hash = '#/exportar-excel';
   }
 
   function recarregarRota() {
@@ -666,6 +682,7 @@ var App = (function () {
     navegarBoletimIndividual: navegarBoletimIndividual,
     navegarAvaliacoesAluno: navegarAvaliacoesAluno,
     navegarRelatorio: navegarRelatorio,
+    navegarExportarExcel: navegarExportarExcel,
     recarregarRota: recarregarRota,
     atualizarTurmas: atualizarTurmas,
     atualizarContagens: atualizarContagens,
