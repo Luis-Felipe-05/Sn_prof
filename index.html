@@ -6,6 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111827">
   <title>Sistema de Notas</title>
+  <script>
+    (function () {
+      try {
+        var tema = localStorage.getItem('sistemaNotas.tema');
+        if (tema === 'escuro') document.documentElement.setAttribute('data-tema', 'escuro');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
@@ -36,7 +44,7 @@
             <path d="m9 9 2 2 4-4"></path>
           </svg>
         </div>
-        <div>
+        <div class="brand-text">
           <div class="brand-title">Sistema de Notas</div>
           <div class="brand-sub">Lançamento e boletim</div>
         </div>
@@ -51,7 +59,7 @@
             <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
             <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
           </svg>
-          Turmas
+          <span class="nav-text">Turmas</span>
         </button>
         <button type="button" class="nav-item" data-nav="recuperacao">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -60,14 +68,41 @@
             <path d="M9 12h6"></path>
             <path d="M9 16h6"></path>
           </svg>
-          Alunos de recuperação
+          <span class="nav-text">Alunos de recuperação</span>
         </button>
         <button type="button" class="nav-item" data-nav="estatisticas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 3v18h18"></path>
             <path d="m19 9-5 5-4-4-3 3"></path>
           </svg>
-          Estatísticas
+          <span class="nav-text">Estatísticas</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="boletim-individual">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M16 13H8"></path>
+            <path d="M16 17H8"></path>
+            <path d="M10 9H8"></path>
+          </svg>
+          <span class="nav-text">Boletim individual</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="avaliacoes-aluno">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <path d="m9 14 2 2 4-4"></path>
+          </svg>
+          <span class="nav-text">Avaliações do aluno</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="relatorio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M9 15h6"></path>
+            <path d="M12 12v6"></path>
+          </svg>
+          <span class="nav-text">Relatório</span>
         </button>
         <button type="button" class="nav-item" data-nav="backup">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -75,7 +110,7 @@
             <path d="M12 13v8"></path>
             <path d="m8 17 4-4 4 4"></path>
           </svg>
-          Backup
+          <span class="nav-text">Backup</span>
         </button>
       </nav>
 
@@ -87,10 +122,19 @@
             <span id="sidebar-backup-texto">Verificando...</span>
           </div>
         </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="sidebar-tema">
+          Tema escuro
+        </button>
         <button type="button" class="btn btn-secondary btn-sm" id="sidebar-chave" hidden>
           Chave de acesso
         </button>
         <div class="sidebar-version" id="sidebar-versao">Sistema de Notas</div>
+        <button type="button" class="sidebar-recolher" id="sidebar-recolher" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+          <span class="nav-text">Recolher menu</span>
+        </button>
       </div>
     </aside>
 
@@ -118,6 +162,9 @@
   <script src="js/views/boletim.js"></script>
   <script src="js/views/recuperacao.js"></script>
   <script src="js/views/estatisticas.js"></script>
+  <script src="js/views/boletim-individual.js"></script>
+  <script src="js/views/avaliacoes-aluno.js"></script>
+  <script src="js/views/relatorio.js"></script>
   <script src="js/views/backup.js"></script>
   <script src="js/app.js"></script>
 </body>

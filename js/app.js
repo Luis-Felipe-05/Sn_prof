@@ -4,8 +4,12 @@
 var App = (function () {
   var eventosLigados = false;
   var chavePendente = null;
+  var TEMA_CHAVE = 'sistemaNotas.tema';
+  var SIDEBAR_CHAVE = 'sistemaNotas.sidebarRecolhida';
 
   function iniciar() {
+    aplicarTema(lerTema(), false);
+    aplicarSidebarRecolhida(lerSidebarRecolhida());
     ligarEventos();
 
     var conteudo = document.getElementById('conteudo');
@@ -76,6 +80,12 @@ var App = (function () {
           navegarRecuperacao();
         } else if (destino === 'estatisticas') {
           navegarEstatisticas();
+        } else if (destino === 'boletim-individual') {
+          navegarBoletimIndividual();
+        } else if (destino === 'avaliacoes-aluno') {
+          navegarAvaliacoesAluno();
+        } else if (destino === 'relatorio') {
+          navegarRelatorio();
         } else {
           navegarTurmas();
         }
@@ -89,6 +99,20 @@ var App = (function () {
           'Você já está conectado. Troque a chave apenas se ela tiver ' +
           'mudado no editor do Apps Script.'
         );
+      });
+    }
+
+    var botaoTema = document.getElementById('sidebar-tema');
+    if (botaoTema) {
+      botaoTema.addEventListener('click', function () {
+        alternarTema();
+      });
+    }
+
+    var botaoRecolher = document.getElementById('sidebar-recolher');
+    if (botaoRecolher) {
+      botaoRecolher.addEventListener('click', function () {
+        alternarSidebar();
       });
     }
 
@@ -269,6 +293,18 @@ var App = (function () {
       return { view: 'estatisticas', turmaId: null, aba: 'estatisticas' };
     }
 
+    if (partes[0] === 'boletim-individual') {
+      return { view: 'boletim-individual', turmaId: null, aba: 'boletim-individual' };
+    }
+
+    if (partes[0] === 'avaliacoes-aluno') {
+      return { view: 'avaliacoes-aluno', turmaId: null, aba: 'avaliacoes-aluno' };
+    }
+
+    if (partes[0] === 'relatorio') {
+      return { view: 'relatorio', turmaId: null, aba: 'relatorio' };
+    }
+
     return { view: 'turmas', turmaId: null, aba: 'alunos' };
   }
 
@@ -309,6 +345,12 @@ var App = (function () {
         RecuperacaoView.render(alvo);
       } else if (Estado.rota.view === 'estatisticas') {
         EstatisticasView.render(alvo);
+      } else if (Estado.rota.view === 'boletim-individual') {
+        BoletimIndividualView.render(alvo);
+      } else if (Estado.rota.view === 'avaliacoes-aluno') {
+        AvaliacoesAlunoView.render(alvo);
+      } else if (Estado.rota.view === 'relatorio') {
+        RelatorioView.render(alvo);
       } else {
         TurmasView.render(alvo);
       }
@@ -328,7 +370,10 @@ var App = (function () {
           (Estado.rota.view === 'turmas' || Estado.rota.view === 'turma')) ||
         (destino === 'backup' && Estado.rota.view === 'backup') ||
         (destino === 'recuperacao' && Estado.rota.view === 'recuperacao') ||
-        (destino === 'estatisticas' && Estado.rota.view === 'estatisticas');
+        (destino === 'estatisticas' && Estado.rota.view === 'estatisticas') ||
+        (destino === 'boletim-individual' && Estado.rota.view === 'boletim-individual') ||
+        (destino === 'avaliacoes-aluno' && Estado.rota.view === 'avaliacoes-aluno') ||
+        (destino === 'relatorio' && Estado.rota.view === 'relatorio');
       botao.classList.toggle('ativo', ativo);
     });
   }
@@ -341,6 +386,12 @@ var App = (function () {
       titulo = 'Alunos de recuperação · ' + titulo;
     } else if (Estado.rota.view === 'estatisticas') {
       titulo = 'Estatísticas · ' + titulo;
+    } else if (Estado.rota.view === 'boletim-individual') {
+      titulo = 'Boletim individual · ' + titulo;
+    } else if (Estado.rota.view === 'avaliacoes-aluno') {
+      titulo = 'Avaliações do aluno · ' + titulo;
+    } else if (Estado.rota.view === 'relatorio') {
+      titulo = 'Relatório · ' + titulo;
     } else if (Estado.rota.view === 'turma') {
       var turma = Estado.turmaPorId(Estado.rota.turmaId) || Estado.turma;
       if (turma) titulo = turma.nome + ' · ' + titulo;
@@ -373,6 +424,21 @@ var App = (function () {
   function navegarEstatisticas() {
     if (location.hash === '#/estatisticas') return;
     location.hash = '#/estatisticas';
+  }
+
+  function navegarBoletimIndividual() {
+    if (location.hash === '#/boletim-individual') return;
+    location.hash = '#/boletim-individual';
+  }
+
+  function navegarAvaliacoesAluno() {
+    if (location.hash === '#/avaliacoes-aluno') return;
+    location.hash = '#/avaliacoes-aluno';
+  }
+
+  function navegarRelatorio() {
+    if (location.hash === '#/relatorio') return;
+    location.hash = '#/relatorio';
   }
 
   function recarregarRota() {
@@ -457,6 +523,81 @@ var App = (function () {
     renderStatusBackup(Estado.backup);
   }
 
+  function lerTema() {
+    try {
+      return window.localStorage.getItem(TEMA_CHAVE) === 'escuro' ? 'escuro' : 'claro';
+    } catch (erro) {
+      return document.documentElement.getAttribute('data-tema') === 'escuro' ? 'escuro' : 'claro';
+    }
+  }
+
+  function aplicarTema(tema, persistir) {
+    var escuro = tema === 'escuro';
+    document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
+    if (persistir) {
+      try {
+        window.localStorage.setItem(TEMA_CHAVE, escuro ? 'escuro' : 'claro');
+      } catch (erro) {}
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', escuro ? '#0f172a' : '#111827');
+    var botaoTema = document.getElementById('sidebar-tema');
+    if (botaoTema) {
+      botaoTema.textContent = escuro ? 'Tema claro' : 'Tema escuro';
+      botaoTema.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+      botaoTema.title = escuro ? 'Mudar para tema claro' : 'Mudar para tema escuro';
+    }
+  }
+
+  function alternarTema() {
+    aplicarTema(lerTema() === 'escuro' ? 'claro' : 'escuro', true);
+  }
+
+  /**
+   * Sidebar recolhível: só esconde rótulos e reduz a largura da moldura.
+   * Não mexe em dados nem em navegação — os botões continuam funcionando.
+   * A preferência fica guardada neste navegador, como a do tema.
+   */
+  function lerSidebarRecolhida() {
+    try {
+      return window.localStorage.getItem(SIDEBAR_CHAVE) === '1';
+    } catch (erro) {
+      return false;
+    }
+  }
+
+  function aplicarSidebarRecolhida(recolher) {
+    var sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+
+    recolher = !!recolher;
+    sidebar.classList.toggle('recolhida', recolher);
+
+    var botao = document.getElementById('sidebar-recolher');
+    if (botao) {
+      botao.setAttribute('aria-expanded', recolher ? 'false' : 'true');
+      var rotulo = recolher ? 'Expandir menu' : 'Recolher menu';
+      botao.title = rotulo;
+      botao.setAttribute('aria-label', rotulo);
+      var texto = botao.querySelector('.nav-text, .sidebar-recolher-texto');
+      if (texto) texto.textContent = rotulo;
+    }
+
+    // Sem rótulo à vista, o nome da tela aparece na dica ao passar o mouse.
+    Ui.qsa('[data-nav]').forEach(function (botaoNav) {
+      botaoNav.title = recolher ? (botaoNav.textContent || '').trim() : '';
+    });
+  }
+
+  function alternarSidebar() {
+    var sidebar = document.querySelector('.sidebar');
+    var recolher = !(sidebar && sidebar.classList.contains('recolhida'));
+    aplicarSidebarRecolhida(recolher);
+    try {
+      window.localStorage.setItem(SIDEBAR_CHAVE, recolher ? '1' : '0');
+    } catch (erro) {}
+  }
+
   function atualizarSidebar() {
     var conexao = Api.conexao();
     var versao = document.getElementById('sidebar-versao');
@@ -478,6 +619,7 @@ var App = (function () {
 
     var botaoChave = document.getElementById('sidebar-chave');
     if (botaoChave) botaoChave.hidden = conexao.modo === 'local';
+    aplicarTema(lerTema(), false);
 
     renderStatusBackup(Estado.backup);
   }
@@ -521,6 +663,9 @@ var App = (function () {
     navegarBackup: navegarBackup,
     navegarRecuperacao: navegarRecuperacao,
     navegarEstatisticas: navegarEstatisticas,
+    navegarBoletimIndividual: navegarBoletimIndividual,
+    navegarAvaliacoesAluno: navegarAvaliacoesAluno,
+    navegarRelatorio: navegarRelatorio,
     recarregarRota: recarregarRota,
     atualizarTurmas: atualizarTurmas,
     atualizarContagens: atualizarContagens,

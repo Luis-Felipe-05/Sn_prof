@@ -58,6 +58,39 @@
 .sidebar-status .status-line { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
 .sidebar-version { font-size: 11px; color: #64748b; text-align: center; }
 
+/* ---------- Botão para recolher/expandir a barra lateral ---------- */
+.sidebar-recolher {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.055);
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.sidebar-recolher:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.sidebar-recolher svg { width: 16px; height: 16px; flex: 0 0 16px; transition: transform 0.18s; }
+
+/* Estado recolhido: sobra só o essencial (marca e ícones). Vale apenas no
+   desktop — no celular a barra já é uma faixa horizontal e fica como está. */
+@media (min-width: 901px) {
+  .sidebar { transition: width 0.18s ease, flex-basis 0.18s ease, padding 0.18s ease; }
+
+  .sidebar.recolhida { width: 68px; flex: 0 0 68px; padding: 24px 10px; }
+  .sidebar.recolhida .brand,
+  .sidebar.recolhida .nav-item,
+  .sidebar.recolhida .sidebar-recolher { justify-content: center; }
+  .sidebar.recolhida .sidebar-recolher svg { transform: rotate(180deg); }
+  .sidebar.recolhida .brand-text,
+  .sidebar.recolhida .nav-label,
+  .sidebar.recolhida .nav-text,
+  .sidebar.recolhida .sidebar-status,
+  .sidebar.recolhida .sidebar-version,
+  .sidebar.recolhida #sidebar-tema,
+  .sidebar.recolhida #sidebar-chave { display: none; }
+}
+
 .main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .topbar {
   display: none; align-items: center; justify-content: space-between;
