@@ -535,6 +535,12 @@ var Api = (function () {
     salvarSituacao: function (dados) {
       return chamar('apiSalvarSituacao', [dados]);
     },
+    obterRecuperacoes: function (turmaId, materiaId) {
+      return chamar('apiObterRecuperacoes', [turmaId, materiaId]);
+    },
+    salvarRecuperacao: function (dados) {
+      return chamar('apiSalvarRecuperacao', [dados]);
+    },
     obterBoletim: function (turmaId, materiaId) {
       return chamar('apiObterBoletim', [turmaId, materiaId]);
     },

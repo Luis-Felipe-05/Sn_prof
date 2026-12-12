@@ -35,6 +35,7 @@ var LocalBackend = (function () {
       notas: [],
       mediasManuais: [],
       situacoes: [],
+      recuperacoes: [],
       config: [],
       backups: []
     };
@@ -52,6 +53,7 @@ var LocalBackend = (function () {
       ? dados.mediasManuais
       : [];
     base.situacoes = Array.isArray(dados.situacoes) ? dados.situacoes : [];
+    base.recuperacoes = Array.isArray(dados.recuperacoes) ? dados.recuperacoes : [];
     base.config = Array.isArray(dados.config) ? dados.config : [];
     base.backups = Array.isArray(dados.backups) ? dados.backups : [];
     return base;
@@ -602,6 +604,102 @@ var LocalBackend = (function () {
     return mapa;
   }
 
+  function chaveRecuperacao(alunoId, materiaId) {
+    return alunoId + '|' + materiaId;
+  }
+
+  function normalizarNotaRecuperacao(valor) {
+    if (valor === null || valor === undefined) return null;
+    var texto = String(valor).trim();
+    if (!texto) return null;
+    var numero = Number(texto.replace(',', '.'));
+    if (!isFinite(numero) || numero < 0 || numero > 10) {
+      falha('A nota de recuperação deve ser um número entre 0 e 10.');
+    }
+    return arredondar2(numero);
+  }
+
+  function mapaRecuperacoes(dados) {
+    var mapa = {};
+    (dados.recuperacoes || []).forEach(function (registro) {
+      if (!registro || !registro.alunoId || !registro.materiaId) return;
+      mapa[chaveRecuperacao(registro.alunoId, registro.materiaId)] = normalizarRegistroRecuperacao(registro);
+    });
+    return mapa;
+  }
+
+  function normalizarRegistroRecuperacao(registro) {
+    registro = registro || {};
+    function numOuNull(v) {
+      return v === null || v === undefined || v === '' || !isFinite(Number(v)) ? null : Number(v);
+    }
+    return {
+      alunoId: String(registro.alunoId || ''),
+      materiaId: String(registro.materiaId || ''),
+      rec1: numOuNull(registro.rec1),
+      trocar1: !!registro.trocar1,
+      swap1Bimestre: numOuNull(registro.swap1Bimestre),
+      swap1PrevManual: numOuNull(registro.swap1PrevManual),
+      swap1HadManual: !!registro.swap1HadManual,
+      swap1Valor: numOuNull(registro.swap1Valor),
+      rec2: numOuNull(registro.rec2),
+      trocar2: !!registro.trocar2,
+      swap2Bimestre: numOuNull(registro.swap2Bimestre),
+      swap2PrevManual: numOuNull(registro.swap2PrevManual),
+      swap2HadManual: !!registro.swap2HadManual,
+      swap2Valor: numOuNull(registro.swap2Valor),
+      atualizadoEm: registro.atualizadoEm || ''
+    };
+  }
+
+  function valorBimestreAtual(dados, turmaId, alunoId, materiaId, bimestre) {
+    var avaliacoes = avaliacoesDaMateriaBimestre(dados, turmaId, materiaId, bimestre);
+    var ids = avaliacoes.map(function (a) { return a.id; });
+    var porAluno = notasPorAluno(dados, ids);
+    var automatica = calcularBimestre(avaliacoes, porAluno[alunoId] || {});
+    var manual = buscarMediaManual(mapaMediasManuais(dados), alunoId, materiaId, 'bimestre', bimestre);
+    var efetiva = aplicarManual(automatica, manual);
+    return {
+      exato: efetiva && efetiva.mediaExata !== undefined && efetiva.mediaExata !== null ? Number(efetiva.mediaExata) : null,
+      manual: manual && manual.valor !== undefined && manual.valor !== null ? Number(manual.valor) : null,
+      hadManual: !!(manual && manual.valor !== undefined && manual.valor !== null)
+    };
+  }
+
+  function definirMediaManualBimestre(dados, alunoId, materiaId, bimestre, valorOuNull) {
+    dados.mediasManuais = (dados.mediasManuais || []).filter(function (registro) {
+      return !(
+        registro.alunoId === alunoId &&
+        registro.materiaId === materiaId &&
+        registro.escopo === 'bimestre' &&
+        (Number(registro.bimestre) || 0) === Number(bimestre)
+      );
+    });
+    if (valorOuNull !== null && valorOuNull !== undefined) {
+      dados.mediasManuais.push({
+        id: uid(),
+        alunoId: alunoId,
+        materiaId: materiaId,
+        escopo: 'bimestre',
+        bimestre: Number(bimestre),
+        valor: arredondar2(Number(valorOuNull)),
+        atualizadoEm: agora()
+      });
+    }
+  }
+
+  function menorBimestrePar(dados, turmaId, alunoId, materiaId, bA, bB) {
+    var a = valorBimestreAtual(dados, turmaId, alunoId, materiaId, bA);
+    var b = valorBimestreAtual(dados, turmaId, alunoId, materiaId, bB);
+    var nA = a.exato;
+    var nB = b.exato;
+    if (nA === null && nB === null) return { bimestre: bA, info: a }; // fallback
+    if (nA === null) return { bimestre: bB, info: b };
+    if (nB === null) return { bimestre: bA, info: a };
+    if (nA <= nB) return { bimestre: bA, info: a };
+    return { bimestre: bB, info: b };
+  }
+
   /* ---------------- Importação ---------------- */
 
   function detectarDelimitador(linhas) {
@@ -800,6 +898,7 @@ var LocalBackend = (function () {
       notas: dados.notas,
       mediasManuais: dados.mediasManuais,
       situacoes: dados.situacoes,
+      recuperacoes: dados.recuperacoes,
       config: dados.config
     };
   }
@@ -942,6 +1041,9 @@ var LocalBackend = (function () {
       dados.situacoes = (dados.situacoes || []).filter(function (registro) {
         return !alunoIds[registro.alunoId];
       });
+      dados.recuperacoes = (dados.recuperacoes || []).filter(function (registro) {
+        return !alunoIds[registro.alunoId];
+      });
       dados.avaliacoes = dados.avaliacoes.filter(function (avaliacao) {
         return avaliacao.turmaId !== turma.id;
       });
@@ -1069,6 +1171,9 @@ var LocalBackend = (function () {
         return registro.alunoId !== id;
       });
       dados.situacoes = (dados.situacoes || []).filter(function (registro) {
+        return registro.alunoId !== id;
+      });
+      dados.recuperacoes = (dados.recuperacoes || []).filter(function (registro) {
         return registro.alunoId !== id;
       });
       dados.alunos = dados.alunos.filter(function (aluno) {
@@ -1645,6 +1750,160 @@ var LocalBackend = (function () {
       };
     },
 
+    apiObterRecuperacoes: function (turmaId, materiaId) {
+      var dados = ler();
+      var contexto = contextoAvaliacao(dados, turmaId, materiaId, 1);
+      var alunos = alunosDaTurma(dados, contexto.turma.id);
+      var mapa = mapaRecuperacoes(dados);
+      var registros = {};
+      alunos.forEach(function (aluno) {
+        var atual = mapa[chaveRecuperacao(aluno.id, contexto.materia.id)] || {};
+        registros[aluno.id] = {
+          alunoId: aluno.id,
+          materiaId: contexto.materia.id,
+          rec1: atual.rec1 === undefined ? null : atual.rec1,
+          trocar1: !!atual.trocar1,
+          swap1Bimestre: atual.swap1Bimestre === undefined ? null : atual.swap1Bimestre,
+          rec2: atual.rec2 === undefined ? null : atual.rec2,
+          trocar2: !!atual.trocar2,
+          swap2Bimestre: atual.swap2Bimestre === undefined ? null : atual.swap2Bimestre,
+          atualizadoEm: atual.atualizadoEm || null
+        };
+      });
+      return {
+        turma: resumoTurma(dados, contexto.turma),
+        materia: contexto.materia,
+        alunos: alunos,
+        recuperacoes: registros
+      };
+    },
+
+    apiSalvarRecuperacao: function (payload) {
+      var dados = ler();
+      var alunoId = exigirId(payload && payload.alunoId, 'Aluno');
+      var materiaId = exigirId(payload && payload.materiaId, 'Matéria');
+      var aluno = null;
+      for (var i = 0; i < dados.alunos.length; i += 1) {
+        if (dados.alunos[i].id === alunoId) { aluno = dados.alunos[i]; break; }
+      }
+      if (!aluno) falha('Aluno não encontrado.');
+
+      var materia = null;
+      for (var j = 0; j < dados.materias.length; j += 1) {
+        if (dados.materias[j].id === materiaId) { materia = dados.materias[j]; break; }
+      }
+      if (!materia || materia.turmaId !== aluno.turmaId) {
+        falha('Matéria não encontrada nesta turma.');
+      }
+
+      var temRec1 = payload && Object.prototype.hasOwnProperty.call(payload, 'rec1');
+      var temTrocar1 = payload && Object.prototype.hasOwnProperty.call(payload, 'trocar1');
+      var temRec2 = payload && Object.prototype.hasOwnProperty.call(payload, 'rec2');
+      var temTrocar2 = payload && Object.prototype.hasOwnProperty.call(payload, 'trocar2');
+      if (!temRec1 && !temTrocar1 && !temRec2 && !temTrocar2) {
+        falha('Nenhum campo de recuperação foi informado.');
+      }
+
+      var mapa = mapaRecuperacoes(dados);
+      var atual = normalizarRegistroRecuperacao(mapa[chaveRecuperacao(alunoId, materiaId)] || {
+        alunoId: alunoId, materiaId: materiaId
+      });
+      atual.alunoId = alunoId;
+      atual.materiaId = materiaId;
+
+      if (temRec1) atual.rec1 = normalizarNotaRecuperacao(payload.rec1);
+      if (temRec2) atual.rec2 = normalizarNotaRecuperacao(payload.rec2);
+
+      function aplicarTroca(semestre) {
+        var is1 = semestre === 1;
+        var rec = is1 ? atual.rec1 : atual.rec2;
+        var querTrocar = !!(is1 ? payload.trocar1 : payload.trocar2);
+        var swapBim = is1 ? atual.swap1Bimestre : atual.swap2Bimestre;
+        var had = is1 ? atual.swap1HadManual : atual.swap2HadManual;
+        var prev = is1 ? atual.swap1PrevManual : atual.swap2PrevManual;
+
+        if (querTrocar) {
+          if (rec === null || rec === undefined) {
+            falha('Informe a nota da recuperação do ' + semestre + 'º semestre antes de trocar.');
+          }
+          // Já aplicado para o mesmo bimestre? só atualiza a nota aplicada.
+          if (swapBim) {
+            definirMediaManualBimestre(dados, alunoId, materiaId, swapBim, rec);
+            if (is1) { atual.trocar1 = true; atual.swap1Valor = rec; }
+            else { atual.trocar2 = true; atual.swap2Valor = rec; }
+            return;
+          }
+          var alvo = is1
+            ? menorBimestrePar(dados, aluno.turmaId, alunoId, materiaId, 1, 2)
+            : menorBimestrePar(dados, aluno.turmaId, alunoId, materiaId, 3, 4);
+          // guarda estado anterior para desfazer
+          if (is1) {
+            atual.swap1Bimestre = alvo.bimestre;
+            atual.swap1PrevManual = alvo.info.hadManual ? alvo.info.manual : null;
+            atual.swap1HadManual = !!alvo.info.hadManual;
+            atual.swap1Valor = rec;
+            atual.trocar1 = true;
+          } else {
+            atual.swap2Bimestre = alvo.bimestre;
+            atual.swap2PrevManual = alvo.info.hadManual ? alvo.info.manual : null;
+            atual.swap2HadManual = !!alvo.info.hadManual;
+            atual.swap2Valor = rec;
+            atual.trocar2 = true;
+          }
+          definirMediaManualBimestre(dados, alunoId, materiaId, alvo.bimestre, rec);
+          return;
+        }
+
+        // Desmarcou trocar: desfaz se havia aplicação
+        if (swapBim) {
+          if (had) {
+            definirMediaManualBimestre(dados, alunoId, materiaId, swapBim, prev);
+          } else {
+            definirMediaManualBimestre(dados, alunoId, materiaId, swapBim, null);
+          }
+        }
+        if (is1) {
+          atual.trocar1 = false; atual.swap1Bimestre = null; atual.swap1PrevManual = null; atual.swap1HadManual = false; atual.swap1Valor = null;
+        } else {
+          atual.trocar2 = false; atual.swap2Bimestre = null; atual.swap2PrevManual = null; atual.swap2HadManual = false; atual.swap2Valor = null;
+        }
+      }
+
+      if (temTrocar1) aplicarTroca(1);
+      else if (temRec1 && atual.trocar1 && atual.swap1Bimestre) {
+        // nota mudou mas já está aplicado: atualiza o bimestre aplicado
+        if (atual.rec1 === null) { /* manter aplicado? não - exige nota */ }
+        else { definirMediaManualBimestre(dados, alunoId, materiaId, atual.swap1Bimestre, atual.rec1); atual.swap1Valor = atual.rec1; }
+      }
+
+      if (temTrocar2) aplicarTroca(2);
+      else if (temRec2 && atual.trocar2 && atual.swap2Bimestre) {
+        if (atual.rec2 !== null) { definirMediaManualBimestre(dados, alunoId, materiaId, atual.swap2Bimestre, atual.rec2); atual.swap2Valor = atual.rec2; }
+      }
+
+      dados.recuperacoes = (dados.recuperacoes || []).filter(function (registro) {
+        return !(registro.alunoId === alunoId && registro.materiaId === materiaId);
+      });
+
+      var vazio = (atual.rec1 === null || atual.rec1 === undefined) && !atual.trocar1 && !atual.swap1Bimestre &&
+        (atual.rec2 === null || atual.rec2 === undefined) && !atual.trocar2 && !atual.swap2Bimestre;
+      if (!vazio) {
+        atual.atualizadoEm = agora();
+        dados.recuperacoes.push(atual);
+      }
+      gravar(dados);
+      return {
+        alunoId: alunoId,
+        materiaId: materiaId,
+        rec1: vazio ? null : atual.rec1,
+        trocar1: vazio ? false : !!atual.trocar1,
+        swap1Bimestre: vazio ? null : atual.swap1Bimestre,
+        rec2: vazio ? null : atual.rec2,
+        trocar2: vazio ? false : !!atual.trocar2,
+        swap2Bimestre: vazio ? null : atual.swap2Bimestre
+      };
+    },
+
     apiObterResumo: function (turmaId) {
       var dados = ler();
       var turma = turmaOuErro(dados, turmaId);
@@ -1826,7 +2085,8 @@ var LocalBackend = (function () {
         mediasManuais: Array.isArray(conteudo.mediasManuais)
           ? conteudo.mediasManuais.length
           : 0,
-        situacoes: Array.isArray(conteudo.situacoes) ? conteudo.situacoes.length : 0
+        situacoes: Array.isArray(conteudo.situacoes) ? conteudo.situacoes.length : 0,
+        recuperacoes: Array.isArray(conteudo.recuperacoes) ? conteudo.recuperacoes.length : 0
       };
 
       dados.turmas = conteudo.turmas.slice();
@@ -1839,6 +2099,9 @@ var LocalBackend = (function () {
         : [];
       dados.situacoes = Array.isArray(conteudo.situacoes)
         ? conteudo.situacoes.slice()
+        : [];
+      dados.recuperacoes = Array.isArray(conteudo.recuperacoes)
+        ? conteudo.recuperacoes.slice()
         : [];
       if (Array.isArray(conteudo.config)) dados.config = conteudo.config.slice();
 

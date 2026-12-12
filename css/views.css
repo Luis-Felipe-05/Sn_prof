@@ -230,6 +230,30 @@ td.semestre-recup.sim { background: rgba(225, 29, 72, 0.07); }
 .materia-bloco-nome { font-size: 14.5px; font-weight: 750; color: var(--text); }
 .materia-vazio { padding: 2px 20px 16px; }
 
+/* ---------- Recuperação (lançamento) ---------- */
+.rec-toolbar { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+.rec-toolbar .field { min-width: 220px; flex: 1 1 220px; }
+.rec-input {
+  width: 78px; max-width: 100%; padding: 7px 8px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface); color: var(--text); font: inherit;
+  font-size: 13px; text-align: center;
+}
+.rec-input:focus { outline: none; border-color: #a5b4fc; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+.rec-input.salvando { border-color: #93c5fd; background: #eff6ff; }
+.rec-input.salvo { border-color: #86efac; background: #f0fdf4; }
+.rec-input.erro { border-color: #fca5a5; background: #fef2f2; }
+.rec-trocar { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text-soft); white-space:nowrap; }
+.rec-trocar input { width:16px; height:16px; accent-color: var(--primary); }
+.rec-acao { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.rec-desfazer { padding:4px 8px; font-size:11px; line-height:1.2; white-space:nowrap; }
+.rec-indica { font-size:12px; line-height:1.35; }
+.rec-indica strong { color:#b45309; }
+.rec-indica.menor { color:#b91c1c; font-weight:600; }
+.rec-indica.ok { color:var(--muted); }
+.rec-legenda { font-size:12px; color:var(--muted); margin-top:10px; line-height:1.6; }
+.rec-legenda strong { color:var(--text-soft); }
+
+
 /* ---------- Backup ---------- */
 .backup-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));

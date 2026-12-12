@@ -78,6 +78,8 @@ var App = (function () {
           navegarBackup();
         } else if (destino === 'recuperacao') {
           navegarRecuperacao();
+        } else if (destino === 'recuperacao-lancamento') {
+          navegarRecuperacaoLancamento();
         } else if (destino === 'estatisticas') {
           navegarEstatisticas();
         } else if (destino === 'boletim-individual') {
@@ -287,6 +289,10 @@ var App = (function () {
       return { view: 'backup', turmaId: null, aba: 'alunos' };
     }
 
+    if (partes[0] === 'recuperacao-lancamento') {
+      return { view: 'recuperacao-lancamento', turmaId: null, aba: 'recuperacao-lancamento' };
+    }
+
     if (partes[0] === 'recuperacao') {
       return { view: 'recuperacao', turmaId: null, aba: 'recuperacao' };
     }
@@ -349,6 +355,8 @@ var App = (function () {
         BackupView.render(alvo);
       } else if (Estado.rota.view === 'recuperacao') {
         RecuperacaoView.render(alvo);
+      } else if (Estado.rota.view === 'recuperacao-lancamento') {
+        RecuperacaoLancamentoView.render(alvo);
       } else if (Estado.rota.view === 'estatisticas') {
         EstatisticasView.render(alvo);
       } else if (Estado.rota.view === 'boletim-individual') {
@@ -378,6 +386,7 @@ var App = (function () {
           (Estado.rota.view === 'turmas' || Estado.rota.view === 'turma')) ||
         (destino === 'backup' && Estado.rota.view === 'backup') ||
         (destino === 'recuperacao' && Estado.rota.view === 'recuperacao') ||
+        (destino === 'recuperacao-lancamento' && Estado.rota.view === 'recuperacao-lancamento') ||
         (destino === 'estatisticas' && Estado.rota.view === 'estatisticas') ||
         (destino === 'boletim-individual' && Estado.rota.view === 'boletim-individual') ||
         (destino === 'avaliacoes-aluno' && Estado.rota.view === 'avaliacoes-aluno') ||
@@ -392,7 +401,9 @@ var App = (function () {
     if (Estado.rota.view === 'backup') {
       titulo = 'Backup · ' + titulo;
     } else if (Estado.rota.view === 'recuperacao') {
-      titulo = 'Alunos de recuperação · ' + titulo;
+      titulo = 'Alunos de recuperação — ' + titulo;
+    } else if (Estado.rota.view === 'recuperacao-lancamento') {
+      titulo = 'Recuperação — ' + titulo;
     } else if (Estado.rota.view === 'estatisticas') {
       titulo = 'Estatísticas · ' + titulo;
     } else if (Estado.rota.view === 'boletim-individual') {
@@ -430,6 +441,11 @@ var App = (function () {
   function navegarRecuperacao() {
     if (location.hash === '#/recuperacao') return;
     location.hash = '#/recuperacao';
+  }
+
+  function navegarRecuperacaoLancamento() {
+    if (location.hash === '#/recuperacao-lancamento') return;
+    location.hash = '#/recuperacao-lancamento';
   }
 
   function navegarEstatisticas() {
@@ -678,6 +694,7 @@ var App = (function () {
     navegarTurma: navegarTurma,
     navegarBackup: navegarBackup,
     navegarRecuperacao: navegarRecuperacao,
+    navegarRecuperacaoLancamento: navegarRecuperacaoLancamento,
     navegarEstatisticas: navegarEstatisticas,
     navegarBoletimIndividual: navegarBoletimIndividual,
     navegarAvaliacoesAluno: navegarAvaliacoesAluno,
