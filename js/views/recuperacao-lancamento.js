@@ -228,11 +228,13 @@ var RecuperacaoLancamentoView = (function () {
           '<th class="center">2º bim.</th>' +
           '<th class="center">Menor (1º/2º)</th>' +
           '<th class="center">Rec. 1º sem.</th>' +
+          '<th class="center">Nota bi 1º sem.</th>' +
           '<th class="center">Trocar?</th>' +
           '<th class="center">3º bim.</th>' +
           '<th class="center">4º bim.</th>' +
           '<th class="center">Menor (3º/4º)</th>' +
           '<th class="center">Rec. 2º sem.</th>' +
+          '<th class="center">Nota bi 2º sem.</th>' +
           '<th class="center">Trocar?</th>' +
         '</tr></thead><tbody>' +
         alunos.map(function (aluno) { return linha(aluno, materia, recuperacoes[aluno.id] || {}); }).join('') +
@@ -249,6 +251,8 @@ var RecuperacaoLancamentoView = (function () {
     var menor2 = menorDoPar(b3, b4, '3º bim.', '4º bim.');
     var rec1 = (rec.rec1 === null || rec.rec1 === undefined) ? '' : String(rec.rec1).replace('.', ',');
     var rec2 = (rec.rec2 === null || rec.rec2 === undefined) ? '' : String(rec.rec2).replace('.', ',');
+    var notaBi1 = (rec.notaBi1 === null || rec.notaBi1 === undefined) ? '' : String(rec.notaBi1).replace('.', ',');
+    var notaBi2 = (rec.notaBi2 === null || rec.notaBi2 === undefined) ? '' : String(rec.notaBi2).replace('.', ',');
     var troca1 = !!rec.trocar1;
     var troca2 = !!rec.trocar2;
     var swap1Bim = rec.swap1Bimestre || null;
@@ -280,11 +284,13 @@ var RecuperacaoLancamentoView = (function () {
         '<td class="center">' + celulaSimples(b2) + '</td>' +
         '<td class="center">' + indica(menor1, swap1Bim) + '</td>' +
         '<td class="center"><input class="rec-input" data-rec-campo="rec1" data-aluno="' + Ui.escaparHtml(aluno.id) + '" inputmode="decimal" placeholder="0-10" value="' + Ui.escaparHtml(rec1) + '"></td>' +
+        '<td class="center"><input class="rec-input" data-rec-campo="notaBi1" data-aluno="' + Ui.escaparHtml(aluno.id) + '" inputmode="decimal" placeholder="0-10" value="' + Ui.escaparHtml(notaBi1) + '"></td>' +
         '<td class="center">' + acaoTroca('trocar1', aluno.id, troca1, swap1Bim) + '</td>' +
         '<td class="center">' + celulaSimples(b3) + '</td>' +
         '<td class="center">' + celulaSimples(b4) + '</td>' +
         '<td class="center">' + indica(menor2, swap2Bim) + '</td>' +
         '<td class="center"><input class="rec-input" data-rec-campo="rec2" data-aluno="' + Ui.escaparHtml(aluno.id) + '" inputmode="decimal" placeholder="0-10" value="' + Ui.escaparHtml(rec2) + '"></td>' +
+        '<td class="center"><input class="rec-input" data-rec-campo="notaBi2" data-aluno="' + Ui.escaparHtml(aluno.id) + '" inputmode="decimal" placeholder="0-10" value="' + Ui.escaparHtml(notaBi2) + '"></td>' +
         '<td class="center">' + acaoTroca('trocar2', aluno.id, troca2, swap2Bim) + '</td>' +
       '</tr>'
     );
@@ -310,8 +316,10 @@ var RecuperacaoLancamentoView = (function () {
         alunoId: alunoId,
         materiaId: materia.id,
         rec1: valorCampo(alunoId, 'rec1'),
+        notaBi1: valorCampo(alunoId, 'notaBi1'),
         trocar1: valorCampo(alunoId, 'trocar1'),
         rec2: valorCampo(alunoId, 'rec2'),
+        notaBi2: valorCampo(alunoId, 'notaBi2'),
         trocar2: valorCampo(alunoId, 'trocar2')
       };
       if (origem) marcar(origem, 'salvando');
@@ -324,7 +332,7 @@ var RecuperacaoLancamentoView = (function () {
       });
     }
 
-    Ui.qsa('[data-rec-campo="rec1"], [data-rec-campo="rec2"]', container).forEach(function (input) {
+    Ui.qsa('[data-rec-campo="rec1"], [data-rec-campo="rec2"], [data-rec-campo="notaBi1"], [data-rec-campo="notaBi2"]', container).forEach(function (input) {
       input.addEventListener('change', function () { salvarAluno(input.getAttribute('data-aluno'), input); });
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); input.blur(); }

@@ -637,12 +637,14 @@ var LocalBackend = (function () {
       alunoId: String(registro.alunoId || ''),
       materiaId: String(registro.materiaId || ''),
       rec1: numOuNull(registro.rec1),
+      notaBi1: numOuNull(registro.notaBi1),
       trocar1: !!registro.trocar1,
       swap1Bimestre: numOuNull(registro.swap1Bimestre),
       swap1PrevManual: numOuNull(registro.swap1PrevManual),
       swap1HadManual: !!registro.swap1HadManual,
       swap1Valor: numOuNull(registro.swap1Valor),
       rec2: numOuNull(registro.rec2),
+      notaBi2: numOuNull(registro.notaBi2),
       trocar2: !!registro.trocar2,
       swap2Bimestre: numOuNull(registro.swap2Bimestre),
       swap2PrevManual: numOuNull(registro.swap2PrevManual),
@@ -1762,9 +1764,11 @@ var LocalBackend = (function () {
           alunoId: aluno.id,
           materiaId: contexto.materia.id,
           rec1: atual.rec1 === undefined ? null : atual.rec1,
+          notaBi1: atual.notaBi1 === undefined ? null : atual.notaBi1,
           trocar1: !!atual.trocar1,
           swap1Bimestre: atual.swap1Bimestre === undefined ? null : atual.swap1Bimestre,
           rec2: atual.rec2 === undefined ? null : atual.rec2,
+          notaBi2: atual.notaBi2 === undefined ? null : atual.notaBi2,
           trocar2: !!atual.trocar2,
           swap2Bimestre: atual.swap2Bimestre === undefined ? null : atual.swap2Bimestre,
           atualizadoEm: atual.atualizadoEm || null
@@ -1797,10 +1801,12 @@ var LocalBackend = (function () {
       }
 
       var temRec1 = payload && Object.prototype.hasOwnProperty.call(payload, 'rec1');
+      var temNotaBi1 = payload && Object.prototype.hasOwnProperty.call(payload, 'notaBi1');
       var temTrocar1 = payload && Object.prototype.hasOwnProperty.call(payload, 'trocar1');
       var temRec2 = payload && Object.prototype.hasOwnProperty.call(payload, 'rec2');
+      var temNotaBi2 = payload && Object.prototype.hasOwnProperty.call(payload, 'notaBi2');
       var temTrocar2 = payload && Object.prototype.hasOwnProperty.call(payload, 'trocar2');
-      if (!temRec1 && !temTrocar1 && !temRec2 && !temTrocar2) {
+      if (!temRec1 && !temNotaBi1 && !temTrocar1 && !temRec2 && !temNotaBi2 && !temTrocar2) {
         falha('Nenhum campo de recuperação foi informado.');
       }
 
@@ -1812,7 +1818,9 @@ var LocalBackend = (function () {
       atual.materiaId = materiaId;
 
       if (temRec1) atual.rec1 = normalizarNotaRecuperacao(payload.rec1);
+      if (temNotaBi1) atual.notaBi1 = normalizarNotaRecuperacao(payload.notaBi1);
       if (temRec2) atual.rec2 = normalizarNotaRecuperacao(payload.rec2);
+      if (temNotaBi2) atual.notaBi2 = normalizarNotaRecuperacao(payload.notaBi2);
 
       function aplicarTroca(semestre) {
         var is1 = semestre === 1;
@@ -1885,8 +1893,8 @@ var LocalBackend = (function () {
         return !(registro.alunoId === alunoId && registro.materiaId === materiaId);
       });
 
-      var vazio = (atual.rec1 === null || atual.rec1 === undefined) && !atual.trocar1 && !atual.swap1Bimestre &&
-        (atual.rec2 === null || atual.rec2 === undefined) && !atual.trocar2 && !atual.swap2Bimestre;
+      var vazio = (atual.rec1 === null || atual.rec1 === undefined) && (atual.notaBi1 === null || atual.notaBi1 === undefined) && !atual.trocar1 && !atual.swap1Bimestre &&
+        (atual.rec2 === null || atual.rec2 === undefined) && (atual.notaBi2 === null || atual.notaBi2 === undefined) && !atual.trocar2 && !atual.swap2Bimestre;
       if (!vazio) {
         atual.atualizadoEm = agora();
         dados.recuperacoes.push(atual);
@@ -1896,9 +1904,11 @@ var LocalBackend = (function () {
         alunoId: alunoId,
         materiaId: materiaId,
         rec1: vazio ? null : atual.rec1,
+        notaBi1: vazio ? null : (atual.notaBi1 === undefined ? null : atual.notaBi1),
         trocar1: vazio ? false : !!atual.trocar1,
         swap1Bimestre: vazio ? null : atual.swap1Bimestre,
         rec2: vazio ? null : atual.rec2,
+        notaBi2: vazio ? null : (atual.notaBi2 === undefined ? null : atual.notaBi2),
         trocar2: vazio ? false : !!atual.trocar2,
         swap2Bimestre: vazio ? null : atual.swap2Bimestre
       };
