@@ -282,11 +282,24 @@ var NotasTab = (function () {
     if (!media) return null;
     var pesoTotal = Number(media.pesoTotal) || 0;
     var pesoCoberto = Number(media.pesoConsiderado) || 0;
-    var bruto = media.mediaAutomatica;
 
-    // Backend atual já publica o valor com o zero aplicado. Com backend
-    // antigo (sem esse campo), a conta abaixo faz o mesmo no navegador.
+    // Com média manual, o backend guarda o valor digitado em mediaComZeroExata.
+    // Para o tooltip/modal usamos o cálculo automático preservado pelo backend
+    // em mediaAutomaticaExata/mediaAutomatica, sem alterar a nota efetiva.
+    var manual = !!media.manual;
+    var bruto = manual
+      ? (
+          media.mediaAutomaticaExata !== null &&
+          media.mediaAutomaticaExata !== undefined
+            ? media.mediaAutomaticaExata
+            : media.mediaAutomatica
+        )
+      : media.mediaAutomatica;
+
+    // Sem média manual, o backend já publica o valor com zero aplicado.
+    // Com backend antigo (sem esse campo), a conta abaixo faz o mesmo no navegador.
     if (
+      !manual &&
       media.mediaComZeroExata !== null &&
       media.mediaComZeroExata !== undefined
     ) {
@@ -339,10 +352,10 @@ var NotasTab = (function () {
 
     var titulo;
     if (manual) {
-      titulo = 'Média manual' +
-        (automatica === null || automatica === undefined
-          ? ''
-          : ' · cálculo automático: ' + Ui.formatarNota(automatica));
+      // Sempre mostra no tooltip o cálculo automático do bimestre, mesmo com média manual.
+      titulo = automatica === null || automatica === undefined
+        ? 'Média manual — ainda não há cálculo automático'
+        : 'Cálculo automático: ' + Ui.formatarNota(automatica);
     } else if (vazia) {
       titulo = 'Nenhuma avaliação neste bimestre. ' +
         'Clique para digitar uma média manual.';
