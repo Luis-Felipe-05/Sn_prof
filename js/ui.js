@@ -122,6 +122,15 @@ var Ui = (function () {
     return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
   }
 
+  function anunciar(mensagem) {
+    var regiao = document.getElementById('status-live');
+    if (!regiao) return;
+    regiao.textContent = '';
+    window.setTimeout(function () {
+      regiao.textContent = String(mensagem || '');
+    }, 30);
+  }
+
   function toast(mensagem, tipo, duracao) {
     var pilha = document.getElementById('toast-stack');
     if (!pilha) return;
@@ -139,10 +148,12 @@ var Ui = (function () {
     };
     var elemento = document.createElement('div');
     elemento.className = 'toast ' + (classes[tipo] || 'info');
+    elemento.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
     elemento.innerHTML =
       icone(nomeIcone[tipo] || 'info') +
       '<div>' + escaparHtml(mensagem) + '</div>';
     pilha.appendChild(elemento);
+    anunciar(mensagem);
 
     var tempo = duracao || (tipo === 'erro' ? 7000 : 4200);
     window.setTimeout(function () {
@@ -164,6 +175,7 @@ var Ui = (function () {
     var largura = opcoes.larga ? ' larga' : '';
     var idTitulo = 'modal-titulo-' + proximoModalId;
     proximoModalId += 1;
+    var focoAnterior = document.activeElement;
 
     var overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
@@ -192,6 +204,34 @@ var Ui = (function () {
     var aberto = true;
     var controle = null;
 
+    function focaveis() {
+      return qsa(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        modal
+      ).filter(function (el) {
+        return el.offsetParent !== null || modal === el;
+      });
+    }
+
+    function prenderFoco(evento) {
+      if (evento.key !== 'Tab') return;
+      var itens = focaveis();
+      if (!itens.length) {
+        evento.preventDefault();
+        modal.focus();
+        return;
+      }
+      var primeiro = itens[0];
+      var ultimo = itens[itens.length - 1];
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primeiro.focus();
+      }
+    }
+
     function fechar() {
       if (!aberto) return;
       aberto = false;
@@ -199,13 +239,19 @@ var Ui = (function () {
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
       var indice = pilhaModais.indexOf(controle);
       if (indice !== -1) pilhaModais.splice(indice, 1);
+      if (focoAnterior && typeof focoAnterior.focus === 'function' && document.contains(focoAnterior)) {
+        try { focoAnterior.focus(); } catch (e) {}
+      }
       if (typeof opcoes.aoFechar === 'function') opcoes.aoFechar();
     }
 
     function aoTeclar(evento) {
-      if (evento.key !== 'Escape') return;
       if (pilhaModais[pilhaModais.length - 1] !== controle) return;
-      fechar();
+      if (evento.key === 'Escape') {
+        fechar();
+        return;
+      }
+      prenderFoco(evento);
     }
 
     overlay.addEventListener('mousedown', function (evento) {
@@ -335,6 +381,7 @@ var Ui = (function () {
     formatarTamanho: formatarTamanho,
     plural: plural,
     iniciais: iniciais,
+    anunciar: anunciar,
     toast: toast,
     abrirModal: abrirModal,
     confirmar: confirmar,

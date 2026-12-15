@@ -15,6 +15,7 @@ var Estado = {
   filtroAluno: '',
   selecaoNotas: {},
   grade: null,
+  gradeCache: {},
   boletim: null,
   resumo: null,
   modoBoletim: 'materia',
@@ -93,6 +94,7 @@ Estado.limparTurma = function () {
   Estado.alunoEditandoId = null;
   Estado.filtroAluno = '';
   Estado.grade = null;
+  Estado.gradeCache = {};
   Estado.boletim = null;
   Estado.resumo = null;
   Estado.modoBoletim = 'materia';
@@ -109,4 +111,20 @@ Estado.turmaAtualizada = function (turma) {
     }
   }
   Estado.turmas.push(turma);
+};
+
+Estado.chaveGrade = function (turmaId, materiaId, bimestre) {
+  return String(turmaId || '') + '|' + String(materiaId || '') + '|' + String(bimestre || '');
+};
+Estado.obterGradeCache = function (turmaId, materiaId, bimestre) {
+  return Estado.gradeCache[Estado.chaveGrade(turmaId, materiaId, bimestre)] || null;
+};
+Estado.salvarGradeCache = function (turmaId, materiaId, bimestre, grade) {
+  Estado.gradeCache[Estado.chaveGrade(turmaId, materiaId, bimestre)] = grade;
+};
+Estado.limparGradeCache = function (turmaId) {
+  if (!turmaId) { Estado.gradeCache = {}; return; }
+  Object.keys(Estado.gradeCache).forEach(function (k) {
+    if (k.indexOf(String(turmaId) + '|') === 0) delete Estado.gradeCache[k];
+  });
 };

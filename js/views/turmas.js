@@ -173,6 +173,13 @@ var TurmasView = (function () {
           App.navegarTurma(card.getAttribute('data-abrir-turma'), 'alunos');
         }
       });
+      container.addEventListener('keydown', function (evento) {
+        if (evento.key !== 'Enter' && evento.key !== ' ') return;
+        var card = evento.target.closest('[data-abrir-turma]');
+        if (!card || evento.target.closest('button')) return;
+        evento.preventDefault();
+        App.navegarTurma(card.getAttribute('data-abrir-turma'), 'alunos');
+      });
     }
   }
 
@@ -182,22 +189,22 @@ var TurmasView = (function () {
     var restantes = materias.length - visiveis.length;
 
     return (
-      '<article class="turma-card" data-abrir-turma="' + Ui.escaparHtml(turma.id) + '">' +
+      '<article class="turma-card" data-abrir-turma="' + Ui.escaparHtml(turma.id) + '" tabindex="0" role="button" aria-label="Abrir turma ' + Ui.escaparHtml(turma.nome) + '">' +
         '<div class="turma-card-top">' +
           '<div class="turma-avatar">' + Ui.escaparHtml(Ui.iniciais(turma.nome)) + '</div>' +
           '<div class="turma-card-info">' +
             '<h3>' + Ui.escaparHtml(turma.nome) + '</h3>' +
-            '<p>Ano ' + turma.ano + ' · ' +
+            '<p>Ano ' + turma.ano + ' • ' +
               turma.totalAlunos + ' ' + Ui.plural(turma.totalAlunos, 'aluno', 'alunos') +
             '</p>' +
           '</div>' +
           '<div class="turma-card-actions">' +
             '<button type="button" class="icon-btn" title="Editar turma" ' +
-              'aria-label="Editar turma" data-editar-turma="' + Ui.escaparHtml(turma.id) + '">' +
+              'aria-label="Editar turma ' + Ui.escaparHtml(turma.nome) + '" data-editar-turma="' + Ui.escaparHtml(turma.id) + '">' +
               Ui.icone('edit') +
             '</button>' +
             '<button type="button" class="icon-btn perigo" title="Excluir turma" ' +
-              'aria-label="Excluir turma" data-excluir-turma="' + Ui.escaparHtml(turma.id) + '">' +
+              'aria-label="Excluir turma ' + Ui.escaparHtml(turma.nome) + '" data-excluir-turma="' + Ui.escaparHtml(turma.id) + '">' +
               Ui.icone('trash') +
             '</button>' +
           '</div>' +

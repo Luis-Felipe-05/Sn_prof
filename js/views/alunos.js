@@ -91,6 +91,7 @@ var AlunosTab = (function () {
         inputNovo.focus();
         atualizarTabela(painel, turma, container);
         Ui.toast('Aluno adicionado.', 'sucesso');
+        if (Estado.limparGradeCache) Estado.limparGradeCache(turma.id);
         App.atualizarContagens();
       } catch (erro) {
         Ui.toast(erro.message || 'Não foi possível adicionar o aluno.', 'erro');

@@ -133,6 +133,10 @@ var MediasUI = (function () {
           valor: valor === null ? '' : valor
         });
         modal.fechar();
+        // Invalida cache da grade para a nota manual aparecer sem precisar recarregar a página.
+        if (window.Estado && typeof Estado.limparGradeCache === 'function') {
+          Estado.limparGradeCache(dados.turmaId || (Estado.turma && Estado.turma.id));
+        }
         Ui.toast(
           valor === null
             ? 'Média voltou ao cálculo automático.'

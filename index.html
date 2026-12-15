@@ -37,6 +37,7 @@
     </span>
   </div>
 
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
@@ -170,13 +171,14 @@
     </aside>
 
     <div class="main">
-      <main class="content" id="conteudo" aria-live="polite">
+      <main class="content" id="conteudo" tabindex="-1">
         <div class="loading"><span class="spinner"></span> Carregando sistema...</div>
       </main>
     </div>
   </div>
 
   <div id="modal-root"></div>
+  <div class="sr-only" id="status-live" aria-live="polite" aria-atomic="true"></div>
   <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
   <script src="js/config.js"></script>

@@ -459,6 +459,7 @@ var BoletimTab = (function () {
         (manual ? ' manual' : '') + '" ' +
         'title="' + Ui.escaparHtml(titulo) + '" ' +
         MediasUI.atributos({
+          turmaId: opcoes.turmaId || (Estado.turma && Estado.turma.id) || '',
           alunoId: opcoes.alunoId,
           alunoNome: opcoes.alunoNome,
           materiaId: opcoes.materiaId,

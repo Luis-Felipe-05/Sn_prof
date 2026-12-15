@@ -1,5 +1,23 @@
 /** Aba de notas: avaliações por bimestre e lançamento automático das notas. */
 var NotasTab = (function () {
+  // Fila por célula: não bloqueia a digitação e garante que o último valor digitado prevaleça.
+  var filas = {};
+
+  function chaveFila(turmaId, materiaId, bimestre, alunoId, avaliacaoId) {
+    return [turmaId, materiaId, bimestre, alunoId, avaliacaoId].join('|');
+  }
+  function obterFila(chave) {
+    if (!filas[chave]) filas[chave] = { saving: false, pending: false, valorPendente: null, confirmado: undefined, temConfirmado: false };
+    return filas[chave];
+  }
+  function setStatus(painel, texto, tipo) {
+    var el = painel && painel.querySelector ? painel.querySelector('#notas-save-status') : null;
+    if (!el) el = document.getElementById('notas-save-status');
+    if (!el) return;
+    el.textContent = texto || '';
+    el.className = 'save-status ' + (tipo || '');
+  }
+
   function render(container, turma) {
     if (!turma.materias.length) {
       container.innerHTML = Ui.vazio({
@@ -33,7 +51,14 @@ var NotasTab = (function () {
     carregar(container, turma, selecao.materiaId, selecao.bimestre);
   }
 
-  async function carregar(container, turma, materiaId, bimestre) {
+  async function carregar(container, turma, materiaId, bimestre, opcoes) {
+    opcoes = opcoes || {};
+    var cacheada = !opcoes.forcar && Estado.obterGradeCache ? Estado.obterGradeCache(turma.id, materiaId, bimestre) : null;
+    if (cacheada) {
+      Estado.grade = cacheada;
+      montar(container, turma, cacheada);
+      return;
+    }
     container.innerHTML = Ui.carregando('Carregando avaliações e notas...');
     try {
       var grade = await Api.obterGrade(turma.id, materiaId, bimestre);
@@ -47,6 +72,7 @@ var NotasTab = (function () {
         return;
       }
       Estado.grade = grade;
+      if (Estado.salvarGradeCache) Estado.salvarGradeCache(turma.id, materiaId, bimestre, grade);
       montar(container, turma, grade);
     } catch (erro) {
       container.innerHTML = Ui.alerta(
@@ -87,9 +113,10 @@ var NotasTab = (function () {
                 '</select>' +
               '</div>' +
               '<div class="spacer"></div>' +
-              '<div class="row">' +
+              '<div class="row" id="notas-status-row">' +
                 Ui.badge('Peso total: ' + formatarPercentual(totalPeso), pesoOk ? 'badge-success' : 'badge-warning') +
                 (pesoOk ? '' : Ui.badge('O ideal é 100%', 'badge-warning')) +
+                '<span class="save-status" id="notas-save-status" aria-live="polite"></span>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -335,6 +362,7 @@ var NotasTab = (function () {
         'data-media-aluno="' + Ui.escaparHtml(aluno.id) + '" ' +
         'title="' + Ui.escaparHtml(titulo) + '" ' +
         MediasUI.atributos({
+          turmaId: grade.turma.id,
           alunoId: aluno.id,
           alunoNome: aluno.nome,
           materiaId: grade.materia.id,
@@ -357,15 +385,15 @@ var NotasTab = (function () {
     var selectMateria = painel.querySelector('#notas-materia');
     var selectBimestre = painel.querySelector('#notas-bimestre');
 
-    function recarregar() {
+    function recarregar(opcoes) {
       var materiaId = selectMateria.value;
       var bimestre = Number(selectBimestre.value);
       Estado.salvarSelecaoNotas(turma.id, materiaId, bimestre);
-      carregar(painel.parentNode || painel, turma, materiaId, bimestre);
+      carregar(painel.parentNode || painel, turma, materiaId, bimestre, opcoes || {});
     }
 
-    selectMateria.addEventListener('change', recarregar);
-    selectBimestre.addEventListener('change', recarregar);
+    selectMateria.addEventListener('change', function () { recarregar(); });
+    selectBimestre.addEventListener('change', function () { recarregar(); });
 
     var formAvaliacao = painel.querySelector('#form-avaliacao');
     formAvaliacao.addEventListener('submit', async function (evento) {
@@ -388,8 +416,9 @@ var NotasTab = (function () {
           peso: peso
         });
         Ui.toast('Avaliação criada.', 'sucesso');
+        if (Estado.limparGradeCache) Estado.limparGradeCache(turma.id);
         App.atualizarContagens();
-        recarregar();
+        recarregar({ forcar: true });
       } catch (erro) {
         Ui.toast(erro.message || 'Não foi possível criar a avaliação.', 'erro');
         botao.disabled = false;
@@ -423,7 +452,7 @@ var NotasTab = (function () {
     painel.addEventListener('change', function (evento) {
       var input = evento.target.closest('[data-nota-aluno]');
       if (!input) return;
-      salvarNota(painel, input, grade);
+      agendarSalvarNota(painel, input, grade);
     });
 
     painel.addEventListener('keydown', function (evento) {
@@ -447,11 +476,17 @@ var NotasTab = (function () {
     });
   }
 
-  async function salvarNota(painel, input, grade) {
+  function marcarInput(input, estado) {
+    if (!input) return;
+    input.classList.remove('salvando', 'salvo', 'erro');
+    if (estado) input.classList.add(estado);
+  }
+
+  function agendarSalvarNota(painel, input, grade) {
     var alunoId = input.getAttribute('data-nota-aluno');
     var avaliacaoId = input.getAttribute('data-nota-avaliacao');
     var chave = alunoId + ':' + avaliacaoId;
-    var anterior = Object.prototype.hasOwnProperty.call(grade.notas, chave)
+    var valorAtual = Object.prototype.hasOwnProperty.call(grade.notas, chave)
       ? grade.notas[chave]
       : null;
     var bruto = input.value.trim();
@@ -459,58 +494,112 @@ var NotasTab = (function () {
 
     if (valor !== null && (!isFinite(valor) || valor < 0 || valor > 10)) {
       Ui.toast('Digite uma nota entre 0 e 10.', 'aviso');
-      input.value = Ui.formatarNotaInput(anterior);
+      input.value = Ui.formatarNotaInput(valorAtual);
+      marcarInput(input, 'erro');
+      window.setTimeout(function () { marcarInput(input, null); }, 1200);
       return;
     }
 
-    input.disabled = true;
-    input.classList.remove('salvo', 'erro');
-    input.classList.add('salvando');
-
-    try {
-      var resultado = await Api.salvarNota({
-        avaliacaoId: avaliacaoId,
-        alunoId: alunoId,
-        valor: valor === null ? '' : valor
-      });
-
-      if (resultado.valor === null || resultado.valor === undefined) {
-        delete grade.notas[chave];
-        input.value = '';
-      } else {
-        grade.notas[chave] = resultado.valor;
-        input.value = Ui.formatarNotaInput(resultado.valor);
-      }
-
-      grade.medias[alunoId] = resultado.media;
-      input.classList.remove('salvando');
-      input.classList.add('salvo');
-      atualizarMedias(painel, grade);
-      window.setTimeout(function () {
-        input.classList.remove('salvo');
-      }, 1200);
-    } catch (erro) {
-      grade.notas[chave] = anterior;
-      input.value = Ui.formatarNotaInput(anterior);
-      input.classList.remove('salvando');
-      input.classList.add('erro');
-      window.setTimeout(function () {
-        input.classList.remove('erro');
-      }, 1800);
-      Ui.toast(erro.message || 'Não foi possível salvar a nota.', 'erro');
-    } finally {
-      input.disabled = false;
+    var filaKey = chaveFila(grade.turma.id, grade.materia.id, grade.bimestre, alunoId, avaliacaoId);
+    var fila = obterFila(filaKey);
+    // Guarda o último valor confirmado pelo servidor antes do primeiro envio deste lote.
+    if (!fila.saving && !fila.pending) {
+      fila.confirmado = valorAtual;
+      fila.temConfirmado = true;
     }
+
+    // Atualização otimista local (regras de validação/cálculo inalteradas; servidor confirma).
+    if (valor === null) delete grade.notas[chave];
+    else grade.notas[chave] = valor;
+    atualizarMedias(painel, grade, alunoId);
+    marcarInput(input, 'salvando');
+    setStatus(painel, 'Salvando alterações...', 'info');
+
+    fila.pending = true;
+    fila.valorPendente = (valor === null ? '' : valor);
+    fila.input = input;
+    fila.painel = painel;
+    fila.grade = grade;
+    fila.chaveNota = chave;
+    fila.alunoId = alunoId;
+    fila.avaliacaoId = avaliacaoId;
+
+    if (!fila.saving) processarFila(filaKey);
   }
 
-  function atualizarMedias(painel, grade) {
-    grade.alunos.forEach(function (aluno) {
-      var media = grade.medias[aluno.id] || {};
-      var celula = painel.querySelector('[data-media-aluno="' + aluno.id + '"]');
-      if (celula) {
-        celula.outerHTML = celulaMedia(grade, aluno, media);
+  async function processarFila(filaKey) {
+    var fila = obterFila(filaKey);
+    if (fila.saving) return;
+    fila.saving = true;
+    while (fila.pending) {
+      fila.pending = false;
+      var valorEnviar = fila.valorPendente;
+      var input = fila.input;
+      var painel = fila.painel;
+      var grade = fila.grade;
+      try {
+        var resultado = await Api.salvarNota({
+          avaliacaoId: fila.avaliacaoId,
+          alunoId: fila.alunoId,
+          valor: valorEnviar
+        });
+        // Aplica resultado oficial do servidor (fonte da verdade).
+        if (resultado.valor === null || resultado.valor === undefined) {
+          delete grade.notas[fila.chaveNota];
+          if (input && document.contains(input) && !fila.pending) input.value = '';
+        } else {
+          grade.notas[fila.chaveNota] = resultado.valor;
+          if (input && document.contains(input) && !fila.pending) input.value = Ui.formatarNotaInput(resultado.valor);
+        }
+        grade.medias[fila.alunoId] = resultado.media;
+        fila.confirmado = (resultado.valor === null || resultado.valor === undefined) ? null : resultado.valor;
+        fila.temConfirmado = true;
+        if (Estado.salvarGradeCache) Estado.salvarGradeCache(grade.turma.id, grade.materia.id, grade.bimestre, grade);
+        if (painel && document.contains(painel)) {
+          atualizarMedias(painel, grade, fila.alunoId);
+          if (input && document.contains(input) && !fila.pending) {
+            marcarInput(input, 'salvo');
+            window.setTimeout(function () { if (input && document.contains(input)) marcarInput(input, null); }, 1200);
+          }
+          if (!fila.pending) setStatus(painel, 'Todas as alterações foram salvas.', 'ok');
+        }
+        if (!fila.pending && Ui.anunciar) Ui.anunciar('Nota salva.');
+      } catch (erro) {
+        // Reverte para o último valor confirmado pelo servidor; se houver nova digitação pendente, o loop reenvia.
+        var confirmado = fila.temConfirmado ? fila.confirmado : null;
+        if (confirmado === null || confirmado === undefined) delete grade.notas[fila.chaveNota];
+        else grade.notas[fila.chaveNota] = confirmado;
+        grade.medias[fila.alunoId] = grade.medias[fila.alunoId] || {};
+        if (painel && document.contains(painel)) {
+          atualizarMedias(painel, grade, fila.alunoId);
+          if (input && document.contains(input)) {
+            if (!fila.pending) input.value = Ui.formatarNotaInput(confirmado);
+            marcarInput(input, 'erro');
+            window.setTimeout(function () { if (input && document.contains(input) && !fila.pending) marcarInput(input, null); }, 1800);
+          }
+          setStatus(painel, 'Não foi possível salvar. Verifique a conexão.', 'erro');
+        }
+        Ui.toast(erro.message || 'Não foi possível salvar a nota.', 'erro');
       }
-    });
+    }
+    fila.saving = false;
+  }
+
+  function atualizarMedias(painel, grade, alunoIdUnico) {
+    if (alunoIdUnico) {
+      var aluno = (grade.alunos || []).find(function (a) { return a.id === alunoIdUnico; });
+      if (aluno) {
+        var media = grade.medias[aluno.id] || {};
+        var celula = painel.querySelector('[data-media-aluno="' + aluno.id + '"]');
+        if (celula) celula.outerHTML = celulaMedia(grade, aluno, media);
+      }
+    } else {
+      (grade.alunos || []).forEach(function (aluno) {
+        var media = grade.medias[aluno.id] || {};
+        var celula = painel.querySelector('[data-media-aluno="' + aluno.id + '"]');
+        if (celula) celula.outerHTML = celulaMedia(grade, aluno, media);
+      });
+    }
 
     grade.avaliacoes.forEach(function (avaliacao) {
       var celula = painel.querySelector(
@@ -560,8 +649,10 @@ var NotasTab = (function () {
         });
         Ui.toast('Avaliação atualizada.', 'sucesso');
         modal.fechar();
+        if (Estado.limparGradeCache) Estado.limparGradeCache(turma.id);
+        App.atualizarContagens();
         var selecao = Estado.selecaoNotasDaTurma(turma.id);
-        carregar(painel.parentNode || painel, turma, selecao.materiaId, selecao.bimestre);
+        carregar(painel.parentNode || painel, turma, selecao.materiaId, selecao.bimestre, { forcar: true });
       } catch (erro) {
         erroBox.className = 'alert alert-danger';
         erroBox.innerHTML = Ui.icone('alert') + '<div>' +
@@ -585,9 +676,10 @@ var NotasTab = (function () {
     try {
       await Api.excluirAvaliacao(avaliacao.id);
       Ui.toast('Avaliação excluída.', 'sucesso');
+      if (Estado.limparGradeCache) Estado.limparGradeCache(turma.id);
       App.atualizarContagens();
       var selecao = Estado.selecaoNotasDaTurma(turma.id);
-      carregar(painel.parentNode || painel, turma, selecao.materiaId, selecao.bimestre);
+      carregar(painel.parentNode || painel, turma, selecao.materiaId, selecao.bimestre, { forcar: true });
     } catch (erro) {
       Ui.toast(erro.message || 'Não foi possível excluir a avaliação.', 'erro');
     }

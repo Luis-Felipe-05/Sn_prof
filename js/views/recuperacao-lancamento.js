@@ -358,6 +358,7 @@ var RecuperacaoLancamentoView = (function () {
             ? 'Troca aplicada na nota do bimestre (você pode desfazer).'
             : 'Troca desfeita. A nota original do bimestre foi restaurada.', 'sucesso');
           // Recarrega para refletir a nota trocada/restaurada na tabela/aba Turmas
+          if (Estado.limparGradeCache) Estado.limparGradeCache(turma.id);
           ESTADO.chave = null;
           carregar(container, true);
         }).catch(function (erro) {
@@ -383,6 +384,7 @@ var RecuperacaoLancamentoView = (function () {
         Api.salvarRecuperacao(payload).then(function (res) {
           ESTADO.recuperacoes[alunoId] = res;
           Ui.toast('Troca desfeita. A nota original do bimestre foi restaurada.', 'sucesso');
+          if (Estado.limparGradeCache) Estado.limparGradeCache(turma.id);
           ESTADO.chave = null;
           carregar(container, true);
         }).catch(function (erro) {

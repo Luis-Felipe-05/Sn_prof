@@ -83,6 +83,8 @@ var TurmaView = (function () {
           return (
             '<button type="button" class="tab ' + (ativo ? 'ativo' : '') + '" ' +
               'role="tab" aria-selected="' + (ativo ? 'true' : 'false') + '" ' +
+              'aria-controls="turma-tab-painel" id="tab-' + item.id + '" ' +
+              'tabindex="' + (ativo ? '0' : '-1') + '" ' +
               'data-aba-turma="' + item.id + '">' +
               Ui.icone(item.icone) +
               Ui.escaparHtml(item.rotulo) +
@@ -93,7 +95,7 @@ var TurmaView = (function () {
           );
         }).join('') +
       '</div>' +
-      '<div id="turma-tab-painel"></div>';
+      '<div id="turma-tab-painel" role="tabpanel" tabindex="0" aria-labelledby="tab-' + aba + '"></div>';
 
     var painel = container.querySelector('#turma-tab-painel');
 
@@ -116,6 +118,20 @@ var TurmaView = (function () {
         var destino = botao.getAttribute('data-aba-turma');
         if (destino === Estado.rota.aba) return;
         App.navegarTurma(turma.id, destino);
+      });
+      botao.addEventListener('keydown', function (evento) {
+        var teclas = { ArrowLeft: -1, ArrowRight: 1, Home: 'home', End: 'end' };
+        if (!(evento.key in teclas)) return;
+        evento.preventDefault();
+        var tabs = Ui.qsa('[data-aba-turma]', container);
+        var idx = tabs.indexOf(botao);
+        var alvo = 0;
+        if (teclas[evento.key] === 'home') alvo = 0;
+        else if (teclas[evento.key] === 'end') alvo = tabs.length - 1;
+        else alvo = (idx + teclas[evento.key] + tabs.length) % tabs.length;
+        tabs[alvo].focus();
+        var destino = tabs[alvo].getAttribute('data-aba-turma');
+        if (destino !== Estado.rota.aba) App.navegarTurma(turma.id, destino);
       });
     });
 
